@@ -8,10 +8,7 @@
 community:
   ## Shown at the top of every page.
   name: "My Community"
-  ## The language speakers record in first, as the code you give it when
-  ## uploading prompts (for example `crk` or `fr-CA`).
-  language_code: xx
-  ## Who people can contact with questions.
+  ## Shown on the sign-in page: "Questions? Contact ...".
   contact_email: coordinator@example.org
   ## The font prompts are shown in (optional). BC Sans is used by default; it
   ## covers BC's Indigenous orthographies, but not, for example, syllabics.
