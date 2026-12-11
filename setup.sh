@@ -32,10 +32,39 @@ if [[ -f "${work}/project-ref" ]]; then
   ref_args=(--project-ref "$(cat "${work}/project-ref")")
 fi
 
+# The site's GitHub Pages address, worked out from this repository's address on
+# GitHub. A custom domain is reached through it, as github.io redirects there.
+site_url=""
+remote="$(git remote get-url origin 2> /dev/null || true)"
+if [[ "$remote" =~ github\.com[:/]([^/]+)/([^/]+)$ ]]; then
+  owner="$(tr '[:upper:]' '[:lower:]' <<< "${BASH_REMATCH[1]}")"
+  repo="${BASH_REMATCH[2]%.git}"
+  if [[ "$(tr '[:upper:]' '[:lower:]' <<< "$repo")" == "${owner}.github.io" ]]; then
+    site_url="https://${owner}.github.io"
+  else
+    site_url="https://${owner}.github.io/${repo}"
+  fi
+fi
+
+# With --check, also check the published site.
+site_args=()
+if [[ -n "$site_url" && " $* " == *" --check "* && " $* " != *" --site "* ]]; then
+  site_args=(--site "$site_url")
+fi
+
 status=0
-(cd "$release" && ./setup-site.sh --config ../../config/community-config.yaml "${ref_args[@]+"${ref_args[@]}"}" "$@") || status=$?
+(cd "$release" && ./setup-site.sh --config ../../config/community-config.yaml \
+  "${ref_args[@]+"${ref_args[@]}"}" "${site_args[@]+"${site_args[@]}"}" "$@") || status=$?
 
 if [[ -f "${release}/supabase/.temp/project-ref" ]]; then
   cp "${release}/supabase/.temp/project-ref" "${work}/project-ref"
+fi
+
+if [[ -n "$site_url" && " $* " != *" --check "* ]]; then
+  echo
+  echo "Next: commit and push config/ to publish the site:"
+  echo "  git add config && git commit -m \"Set up our site\" && git push"
+  echo "It will be at ${site_url}/ (or your custom domain)."
+  echo "Then run ./setup.sh --check to check it."
 fi
 exit $status

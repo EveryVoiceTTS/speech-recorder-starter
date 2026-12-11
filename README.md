@@ -21,48 +21,41 @@ from the EveryVoice SpeechRecorder's releases each time the site is published.
 
 ## Setting up your site
 
-1. **Make your copy.** Select **Use this template → Create a new repository**.
-   Make it **public**: GitHub Pages is free for public repositories, and
-   nothing in this repository is secret.
-2. **Set up Supabase**, which holds your site's accounts, prompts and reviews,
-   and saves the recordings. Create a project at
-   [supabase.com](https://supabase.com/dashboard), install the
+[Setting up a site](https://speech-recorder.everyvoice.ca/supabase-setup) walks
+through every step. In short:
+
+1. **Make your copy**: **Use this template → Create a new repository**. Public is
+   fine: nothing in it is secret.
+2. **Turn on GitHub Pages**: **Settings → Pages → Source: GitHub Actions**.
+3. **Create a [Supabase](https://supabase.com/dashboard) project**, install the
    [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
-   and run `supabase login`. Then, in a copy of your new repository:
+   and run `supabase login`.
+4. **Run the setup script** in a clone of your copy:
 
    ```bash
+   git clone https://github.com/<owner>/<repository>.git
+   cd <repository>
    ./setup.sh
    ```
 
-   It asks for your project, sets up its database, functions and storage, creates
-   the first coordinator, fills in your Supabase details in
-   `config/community-config.yaml`, and ends with a report checking each part.
-   Commit the config afterwards. `./setup.sh --check` prints the report again
-   at any time. [Setting up Supabase](https://speech-recorder.everyvoice.ca/supabase-setup)
-   explains each step, and how to do them by hand.
+   It sets up your Supabase project, fills in `config/community-config.yaml`, and
+   ends with a report checking each part.
 
-3. **Fill in `config/community-config.yaml`**: at least your community's name and
-   contact email (`./setup.sh` fills in the Supabase `url` and `publishable_key`). You can
-   edit it on GitHub: open the file and select the pencil icon. To show prompts in
-   your own font, add the font file to `config/fonts/` (see `prompt_font` in the
-   file).
-4. **Turn on GitHub Pages**: **Settings → Pages → Build and deployment → Source:
-   GitHub Actions**. To use your own domain, such as `record.example.org`, add it
-   under **Custom domain** on the same page.
-5. **Publish.** Committing a change to `main` publishes the site, or run **Publish
-   the site** from the **Actions** tab. When it finishes, your site's address is
-   shown there and under **Settings → Pages**: your custom domain, or
-   `https://<owner>.github.io/<repository>/`.
+5. **Set your community's name and contact email** in
+   `config/community-config.yaml`.
+6. **Publish**: commit and push `config/`. The site's address appears under
+   **Deployments** on this page, and in the run's summary in the **Actions** tab.
+   Then run `./setup.sh --check` to check everything, including the site.
 
-If the workflow stops at **Check community-config.yaml**, its log will say which
-settings to fix.
+Until steps 2 and 4 are done, each run of **Publish the site** says what's left
+to do in its summary, and publishes nothing.
 
 ## Updating
 
 To move to a newer release of the app, change the version in
 `speech-recorder-version` (see the
 [releases](https://github.com/EveryVoiceTTS/SpeechRecorder/releases)), run
-`./setup.sh` to apply its database changes, and commit.
+`./setup.sh` to apply its database changes, and commit and push.
 
 ## Licence
 
