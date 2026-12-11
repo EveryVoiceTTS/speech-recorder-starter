@@ -1,0 +1,83 @@
+# Publishes your EveryVoice SpeechRecorder site on GitHub Pages, whenever
+# main changes (or when run by hand from the Actions tab):
+#
+# 1. downloads the version of the app named in `speech-recorder-version`,
+# 2. adds your `config/` folder and checks community-config.yaml,
+# 3. sets the address the app runs at (your custom domain, or
+#    <owner>.github.io/<repo>/), and publishes it.
+#
+# Turn on Pages first: Settings → Pages → Source: GitHub Actions.
+name: Publish the site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One publish at a time; a newer one waits rather than cancelling this one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Prepare the site
+    # The template itself has nothing to publish: only the copies made from it.
+    if: github.repository != 'EveryVoiceTTS/speech-recorder-starter'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Find the site's address
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Download the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(tr -d '[:space:]' < speech-recorder-version)"
+          echo "Using EveryVoice SpeechRecorder ${version}"
+          gh release download "${version}" --repo EveryVoiceTTS/SpeechRecorder \
+            --pattern "speech-recorder-${version}.zip"
+          unzip -q "speech-recorder-${version}.zip"
+          mv "speech-recorder-${version}" release
+
+      - name: Check community-config.yaml
+        run: |
+          node release/tools/check-config.cjs config/community-config.yaml
+          if grep -Eq '<project-ref>|sb_publishable_<key>' config/community-config.yaml; then
+            echo "✗ Fill in your Supabase project's url and publishable_key under authentication:"
+            echo "  see https://speech-recorder.everyvoice.ca/supabase-setup"
+            exit 1
+          fi
+
+      - name: Add the config, and set the site's address
+        env:
+          # "" for a custom domain or <owner>.github.io, "/<repo>" otherwise.
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          cp -R config/. release/site/config/
+          sed -E -i "s#<base href=\"[^\"]*\"[[:space:]]*/?>#<base href=\"${BASE_PATH}/\">#" \
+            release/site/index.html release/site/404.html
+          grep -o '<base[^>]*>' release/site/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: release/site
+
+  deploy:
+    name: Publish
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
