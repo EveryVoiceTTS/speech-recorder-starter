@@ -1,7 +1,7 @@
 # EveryVoice SpeechRecorder starter
 
 Use this template to run an [EveryVoice SpeechRecorder](https://github.com/EveryVoiceTTS/SpeechRecorder)
-site for your community on GitHub Pages, with no server to look after.
+site on GitHub Pages.
 
 The EveryVoice SpeechRecorder is a web application for recording text and audio
 together, so that language communities can build their own speech datasets.
@@ -43,7 +43,7 @@ from the EveryVoice SpeechRecorder's releases each time the site is published.
    shown there and under **Settings → Pages**: your custom domain, or
    `https://<owner>.github.io/<repository>/`.
 
-If the workflow stops at **Check community-config.yaml**, its log says which
+If the workflow stops at **Check community-config.yaml**, its log will say which
 settings to fix.
 
 ## Updating
@@ -56,4 +56,4 @@ migrations applied to your Supabase project before the site is published.
 
 ## Licence
 
-MIT, like the EveryVoice SpeechRecorder. See [LICENSE](./LICENSE).
+MIT, as with the EveryVoice SpeechRecorder. See [LICENSE](./LICENSE).
