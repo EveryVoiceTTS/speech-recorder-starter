@@ -16,6 +16,7 @@ from the EveryVoice SpeechRecorder's releases each time the site is published.
 | ------------------------------- | -------------------------------------------------------------------- |
 | `config/community-config.yaml`  | Your community's settings. You fill this in.                         |
 | `speech-recorder-version`       | Which release of the app to publish, e.g. `v0.1.0`.                  |
+| `setup.sh`                      | Sets up and checks your Supabase project, with that release.         |
 | `.github/workflows/publish.yml` | Checks your settings and publishes the site whenever `main` changes. |
 
 ## Setting up your site
@@ -24,14 +25,24 @@ from the EveryVoice SpeechRecorder's releases each time the site is published.
    Make it **public**: GitHub Pages is free for public repositories, and
    nothing in this repository is secret.
 2. **Set up Supabase**, which holds your site's accounts, prompts and reviews,
-   and saves the recordings. Follow
-   [Setting up Supabase](https://speech-recorder.everyvoice.ca/supabase-setup)
-   and [Storage options](https://speech-recorder.everyvoice.ca/storage), using
-   the `supabase/` folder of the
-   [release](https://github.com/EveryVoiceTTS/SpeechRecorder/releases) named in
-   `speech-recorder-version`.
+   and saves the recordings. Create a project at
+   [supabase.com](https://supabase.com/dashboard), install the
+   [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
+   and run `supabase login`. Then, in a copy of your new repository:
+
+   ```bash
+   ./setup.sh
+   ```
+
+   It asks for your project, sets up its database, functions and storage, creates
+   the first coordinator, fills in your Supabase details in
+   `config/community-config.yaml`, and ends with a report checking each part.
+   Commit the config afterwards. `./setup.sh --check` prints the report again
+   at any time. [Setting up Supabase](https://speech-recorder.everyvoice.ca/supabase-setup)
+   explains each step, and how to do them by hand.
+
 3. **Fill in `config/community-config.yaml`**: at least your community's name and
-   contact email, and your Supabase project's `url` and `publishable_key`. You can
+   contact email (`./setup.sh` fills in the Supabase `url` and `publishable_key`). You can
    edit it on GitHub: open the file and select the pencil icon. To show prompts in
    your own font, add the font file to `config/fonts/` (see `prompt_font` in the
    file).
@@ -50,9 +61,8 @@ settings to fix.
 
 To move to a newer release of the app, change the version in
 `speech-recorder-version` (see the
-[releases](https://github.com/EveryVoiceTTS/SpeechRecorder/releases)) and commit.
-Check the release notes first: a release that changes the database needs its
-migrations applied to your Supabase project before the site is published.
+[releases](https://github.com/EveryVoiceTTS/SpeechRecorder/releases)), run
+`./setup.sh` to apply its database changes, and commit.
 
 ## Licence
 
